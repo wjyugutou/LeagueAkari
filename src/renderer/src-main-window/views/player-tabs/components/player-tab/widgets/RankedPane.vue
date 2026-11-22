@@ -3,8 +3,7 @@
     <!-- Cross Region Unsupported Card -->
     <div
       v-if="isCrossRegion"
-      class="relative flex h-27 flex-col items-center justify-center rounded-lg bg-black/5 text-xs text-gray-700 dark:bg-white/5 dark:text-gray-400"
-      :class="isSmallSize ? 'w-30' : 'w-60'"
+      class="relative flex h-27 w-36 flex-col items-center justify-center rounded-lg bg-black/5 text-xs text-gray-700 @[1280px]:w-60 dark:bg-white/5 dark:text-gray-400"
     >
       <div>{{ t('playerTabs.ranked.crossRegion', 'Cross Region') }}</div>
       <div>{{ t('playerTabs.ranked.unavailable', 'Unavailable') }}</div>
@@ -15,14 +14,13 @@
       <div
         v-for="entry in displayedRankedEntries"
         :key="entry.queueType"
-        class="relative flex h-27 items-center justify-center rounded-lg bg-black/5 dark:bg-white/5"
-        :class="isSmallSize ? 'w-30' : 'w-60'"
+        class="relative flex h-27 w-36 items-center justify-center rounded-lg bg-black/5 @[1280px]:w-60 dark:bg-white/5"
       >
         <!-- Queue Type Label -->
         <div
-          class="absolute top-0 left-0 flex max-w-full items-center gap-1.5 px-2 py-1 text-xs text-gray-500 dark:text-gray-400"
+          class="absolute top-0 left-0 box-border flex w-full items-center gap-1.5 px-2 py-1 text-xs text-gray-500 dark:text-gray-400"
         >
-          <span class="shrink-0">
+          <span class="min-w-0 truncate">
             {{
               t(`queueTypes.${entry.queueType}`, {
                 defaultValue: entry.queueType,
@@ -32,7 +30,7 @@
           </span>
           <span
             v-if="hasEntryTopRecord(entry)"
-            class="rounded bg-black/8 px-1.5 py-px text-[10px] leading-4 text-gray-600 dark:bg-white/10 dark:text-gray-300"
+            class="shrink-0 rounded bg-black/8 px-1.5 py-px text-[10px] leading-4 whitespace-nowrap text-gray-600 dark:bg-white/10 dark:text-gray-300"
           >
             {{ formatEntryTopRecord(entry) }}
           </span>
@@ -41,7 +39,7 @@
         <!-- Main Content -->
         <div class="relative top-1 flex w-full items-center justify-center gap-2">
           <!-- Image Container -->
-          <div v-if="!isSmallSize" class="relative h-12 w-16">
+          <div class="relative hidden h-12 w-16 @[1280px]:block">
             <img
               class="absolute top-1/2 left-1/2 h-[144%] w-[144%] -translate-x-1/2 -translate-y-1/2 object-contain"
               :src="rankedImageMap[getCurrentTier(entry)] || rankedImageMap['UNRANKED']"
@@ -108,9 +106,9 @@
         >
           <!-- Queue Type Label -->
           <div
-            class="absolute top-0 left-0 flex max-w-full items-center gap-1.5 px-2 py-1 text-xs text-gray-500 dark:text-gray-400"
+            class="absolute top-0 left-0 box-border flex w-full items-center gap-1.5 px-2 py-1 text-xs text-gray-500 dark:text-gray-400"
           >
-            <span class="shrink-0">
+            <span class="min-w-0 truncate">
               {{
                 t(`queueTypes.${entry.queueType}`, {
                   defaultValue: entry.queueType,
@@ -120,7 +118,7 @@
             </span>
             <span
               v-if="hasEntryTopRecord(entry)"
-              class="rounded bg-black/8 px-1.5 py-px text-[10px] leading-4 text-gray-600 dark:bg-white/10 dark:text-gray-300"
+              class="shrink-0 rounded bg-black/8 px-1.5 py-px text-[10px] leading-4 whitespace-nowrap text-gray-600 dark:bg-white/10 dark:text-gray-300"
             >
               {{ formatEntryTopRecord(entry) }}
             </span>
@@ -205,7 +203,7 @@ import { computed, ref } from 'vue'
 import { usePlayerTab } from '../context'
 import { useRankedStats } from '../data/ranked-stats'
 
-const { isCrossRegion, isSmallSize } = usePlayerTab()
+const { isCrossRegion } = usePlayerTab()
 
 const { t } = useTranslation()
 const isShowingRankedModal = ref(false)

@@ -1,8 +1,9 @@
 <template>
   <div
     v-if="participant && team"
-    class="transition-width @container relative box-border flex h-29 w-full overflow-hidden rounded border border-solid bg-neutral-100/95 select-none dark:bg-neutral-900/95"
+    class="transition-width @container relative box-border flex w-full overflow-hidden rounded border border-solid bg-neutral-100/95 select-none dark:bg-neutral-900/95"
     :class="cardBorderClass"
+    :style="{ height: `${MATCH_CARD_COLLAPSED_HEIGHT_PX}px` }"
   >
     <!-- main content -->
     <div class="z-1 flex min-w-0 flex-1 gap-2 px-4 py-1">
@@ -242,7 +243,7 @@
       </div>
 
       <!-- player list (5x5 team only) -->
-      <div v-if="basicInfo.isTwoTeam" class="z-2 my-1 flex w-42 max-w-42 gap-2">
+      <div v-if="basicInfo.isTwoTeam" class="player-list z-2 my-1 flex gap-2">
         <!-- teams -->
         <div
           v-for="team of twoTeams"
@@ -298,7 +299,7 @@
 
       <div
         v-else-if="basicInfo.isCherrySubteam && !isThreePlayerCherryMode"
-        class="z-2 my-1 grid w-42 max-w-42 grid-flow-col grid-cols-2 grid-rows-2 gap-x-2"
+        class="player-list z-2 my-1 grid grid-flow-col grid-cols-2 grid-rows-2 gap-x-2"
       >
         <!-- teams -->
         <div
@@ -358,7 +359,7 @@
 
       <div
         v-else-if="basicInfo.isCherrySubteam"
-        class="z-2 my-3 grid w-42 max-w-42 grid-flow-col grid-cols-2 grid-rows-3 content-center gap-x-2 gap-y-1"
+        class="player-list z-2 my-3 grid grid-flow-col grid-cols-2 grid-rows-3 content-center gap-x-2 gap-y-1"
       >
         <!-- teams -->
         <div
@@ -435,7 +436,7 @@
 <script lang="ts" setup>
 import PositionIcon from '@renderer-shared/components/icons/position-icons/PositionIcon.vue'
 import { useNumberFormatter } from '@renderer-shared/composables/useNumberFormatter'
-import { useGameResourceProvider } from '@renderer-shared/providers/game-resource'
+import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
 import { EMPTY_PUUID } from '@shared/constants/common'
 import { getCherryWinningTeamCount } from '@shared/data-adapter/match-history/cherry'
 import { Crown, Robot } from '@vicons/fa'
@@ -452,6 +453,7 @@ import ItemDisplay from '../widgets/ItemDisplay.vue'
 import PerkDisplay from '../widgets/PerkDisplay.vue'
 import PerkstyleDisplay from '../widgets/PerkstyleDisplay.vue'
 import SummonerSpellDisplay from '../widgets/SummonerSpellDisplay.vue'
+import { MATCH_CARD_COLLAPSED_HEIGHT_PX } from './constants'
 import { useMatchCard } from './context'
 import { useGameResultName } from './utils/text'
 import { useCardBorderClass, useWinResultStyleType } from './utils/theme'
@@ -477,7 +479,7 @@ const { formatExtremeNumber } = useNumberFormatter()
 
 const gameResultName = useGameResultName()
 
-const resources = useGameResourceProvider()
+const resources = useAkariResourceProvider()
 const { t } = useTranslation()
 
 // 典型的 100 / 200 红蓝队方法
@@ -605,4 +607,10 @@ const handleMouseUp = (event: MouseEvent, puuid: string) => {
 
 <style scoped>
 @import './match-card.css';
+
+.player-list {
+  /* Grow into the extra card width while preserving the stats area at compact sizes. */
+  width: clamp(168px, calc(100cqw - 584px), 280px);
+  flex-shrink: 0;
+}
 </style>

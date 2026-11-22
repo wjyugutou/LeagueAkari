@@ -1,11 +1,8 @@
-import type { AxiosInstance } from 'axios'
+import { DEFAULT_AKARI_SERVICE_BASE_URLS } from '@shared/shards/akari-api'
+import axios, { type AxiosInstance } from 'axios'
 import { describe, expect, it, vi } from 'vitest'
 
-import {
-  AKARI_API_BOOTSTRAP_CACHE_PATH,
-  AKARI_API_BOOTSTRAP_NPM_LATEST_URL,
-  AkariApiBootstrapController
-} from './bootstrap-controller'
+import { AkariApiBootstrapController } from './bootstrap-controller'
 
 vi.mock('electron', () => ({
   app: {
@@ -30,17 +27,17 @@ function setup(localGeneration: number, remoteGeneration: number) {
     deleteJsonConfigFile: vi.fn().mockResolvedValue(undefined)
   }
   const logger = { info: vi.fn(), warn: vi.fn() }
-  let resolveRemote: (value: unknown) => void = () => {}
   const npmHttp = {
-    get: vi.fn().mockReturnValue(
-      new Promise((resolve) => {
-        resolveRemote = resolve
-      })
-    )
+    get: vi.fn().mockResolvedValue({
+      data: {
+        akariBootstrap: bootstrap(remoteGeneration)
+      }
+    })
   } as unknown as AxiosInstance
   const controller = new AkariApiBootstrapController(
     settingService as never,
     logger as never,
+    { createAxiosClient: axios.create },
     npmHttp
   )
 
@@ -48,54 +45,27 @@ function setup(localGeneration: number, remoteGeneration: number) {
     controller,
     logger,
     npmHttp,
-    resolveRemote: () =>
-      resolveRemote({
-        data: {
-          akariBootstrap: bootstrap(remoteGeneration)
-        }
-      }),
     settingService
   }
 }
 
 describe('Akari API bootstrap controller', () => {
-  it('loads local cache first and persists a newer npm generation', async () => {
-    const { controller, npmHttp, resolveRemote, settingService } = setup(1, 2)
+  it('skips official npm bootstrap and local cache, keeping built-in default URLs', async () => {
+    const { controller, npmHttp, settingService, logger } = setup(1, 2)
 
     await controller.init()
 
-    expect(controller.apiHttp.defaults.baseURL).toBe('https://api-1.example.com')
-    expect(controller.staticHttp.defaults.baseURL).toBe('https://static-1.example.com')
-    expect(npmHttp.get).toHaveBeenCalledWith(AKARI_API_BOOTSTRAP_NPM_LATEST_URL)
-
-    resolveRemote()
-
-    await vi.waitFor(() => {
-      expect(controller.apiHttp.defaults.baseURL).toBe('https://api-2.example.com')
-      expect(controller.staticHttp.defaults.baseURL).toBe('https://static-2.example.com')
-      expect(settingService.writeToJsonConfigFile).toHaveBeenCalledWith(
-        AKARI_API_BOOTSTRAP_CACHE_PATH,
-        bootstrap(2)
-      )
-    })
-  })
-
-  it('keeps the local cache when npm is not newer', async () => {
-    const { controller, logger, resolveRemote, settingService } = setup(2, 2)
-
-    await controller.init()
-    resolveRemote()
-
-    await vi.waitFor(() => {
-      expect(logger.info).toHaveBeenCalledWith('Bootstrap generation 2 is up to date')
-    })
-
-    expect(controller.apiHttp.defaults.baseURL).toBe('https://api-2.example.com')
-    expect(controller.staticHttp.defaults.baseURL).toBe('https://static-2.example.com')
+    expect(controller.apiHttp.defaults.baseURL).toBe(DEFAULT_AKARI_SERVICE_BASE_URLS.api)
+    expect(controller.staticHttp.defaults.baseURL).toBe(DEFAULT_AKARI_SERVICE_BASE_URLS.static)
+    expect(npmHttp.get).not.toHaveBeenCalled()
+    expect(settingService.readFromJsonConfigFile).not.toHaveBeenCalled()
     expect(settingService.writeToJsonConfigFile).not.toHaveBeenCalled()
+    expect(logger.info).toHaveBeenCalledWith(
+      'Official Akari API bootstrap is disabled; using built-in default base URLs'
+    )
   })
 
-  it('deletes a local bootstrap cache that does not match the current schema', async () => {
+  it('does not delete a local bootstrap cache while official bootstrap is disabled', async () => {
     const settingService = {
       jsonConfigFileExists: vi.fn().mockResolvedValue(true),
       readFromJsonConfigFile: vi.fn().mockResolvedValue({ schemaVersion: 2 }),
@@ -103,16 +73,19 @@ describe('Akari API bootstrap controller', () => {
       deleteJsonConfigFile: vi.fn().mockResolvedValue(undefined)
     }
     const npmHttp = {
-      get: vi.fn().mockReturnValue(new Promise(() => {}))
+      get: vi.fn().mockResolvedValue({ data: {} })
     } as unknown as AxiosInstance
     const controller = new AkariApiBootstrapController(
       settingService as never,
       { info: vi.fn(), warn: vi.fn() } as never,
+      { createAxiosClient: axios.create },
       npmHttp
     )
 
     await controller.init()
 
-    expect(settingService.deleteJsonConfigFile).toHaveBeenCalledWith(AKARI_API_BOOTSTRAP_CACHE_PATH)
+    expect(settingService.deleteJsonConfigFile).not.toHaveBeenCalled()
+    expect(settingService.readFromJsonConfigFile).not.toHaveBeenCalled()
+    expect(npmHttp.get).not.toHaveBeenCalled()
   })
 })

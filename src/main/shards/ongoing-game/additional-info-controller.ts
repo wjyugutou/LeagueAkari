@@ -1,10 +1,10 @@
 import { EMPTY_PUUID } from '@shared/constants/common'
 import { ONGOING_GAME_GSM_BY_PUUID_FEATURE_GATE } from '@shared/shards/feature-gating/keys'
-import { AdditionalResult } from '@shared/shards/ongoing-game'
+import { AdditionalResult, OngoingGamePositionAssignment } from '@shared/shards/ongoing-game'
 import { isAbortError } from '@shared/utils/queue-keeper'
-import { ParsedRole, parseSelectedRole } from '@shared/utils/ranked'
+import { parseSelectedRole } from '@shared/utils/ranked'
 import { isAxiosError } from 'axios'
-import { comparer } from 'mobx'
+import { compareStructural } from 'mobx'
 
 import { ONGOING_GAME_LOADING_PRIORITY, type OngoingGameMainContext } from './context'
 import { memberMerge } from './member-merge'
@@ -28,6 +28,18 @@ type AdditionalInfoQueryResult = {
   teamTwo: TeamPropsToBeExtracted[]
   spells: SummonerSpellSelection[]
   gameMode: string
+}
+
+function getTeamMemberPositionAssignment(
+  member: TeamPropsToBeExtracted
+): OngoingGamePositionAssignment {
+  const role = parseSelectedRole(member.selectedRole)
+
+  return {
+    position: member.selectedPosition,
+    role,
+    isAutofilled: role.assignmentReason === 'AUTOFILL'
+  }
 }
 
 export function extractTeamMembers(
@@ -66,13 +78,10 @@ export function extractTeamMembers(
       ),
       positions: all.reduce(
         (acc, p) => {
-          acc[p.puuid] = {
-            position: p.selectedPosition,
-            role: parseSelectedRole(p.selectedRole)
-          }
+          acc[p.puuid] = getTeamMemberPositionAssignment(p)
           return acc
         },
-        {} as Record<string, { position: string; role: ParsedRole | null }>
+        {} as Record<string, OngoingGamePositionAssignment>
       )
     }
   }
@@ -109,10 +118,10 @@ export function extractTeamMembers(
     ),
     positions: all.reduce(
       (acc, p) => {
-        acc[p.puuid] = { position: p.selectedPosition, role: parseSelectedRole(p.selectedRole) }
+        acc[p.puuid] = getTeamMemberPositionAssignment(p)
         return acc
       },
-      {} as Record<string, { position: string; role: ParsedRole | null }>
+      {} as Record<string, OngoingGamePositionAssignment>
     )
   } as AdditionalResult
 }
@@ -133,7 +142,7 @@ export class OngoingGameAdditionalInfoController {
       () => {
         this.update()
       },
-      { delay: 300, equals: comparer.structural, fireImmediately: true }
+      { delay: 300, equals: compareStructural, fireImmediately: true }
     )
   }
 
@@ -176,7 +185,7 @@ export class OngoingGameAdditionalInfoController {
           spell2Id: number
         }
       >
-      const mergedPositions = {} as Record<string, { position: string; role: ParsedRole | null }>
+      const mergedPositions = {} as Record<string, OngoingGamePositionAssignment>
 
       for (const result of results) {
         if (result.status === 'fulfilled' && result.value) {

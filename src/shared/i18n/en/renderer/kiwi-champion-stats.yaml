@@ -1,0 +1,30 @@
+kiwiChampionStats:
+  title: Mayhem Champion Stats
+  description: Use your ARAM Mayhem match history to look up how often a champion on your team, the enemy team, or either side picks each of up to four augments. Enemy champions are filled in automatically when a match starts.
+  champion: Champion
+  championPlaceholder: Select a champion, type to filter
+  augment: Augment
+  augmentPlaceholder: Select an augment, type to filter
+  side: Side
+  sides:
+    ally: Ally
+    enemy: Enemy
+    both: Both
+  load: Load matches
+  loadMore: Load more
+  loading: Loading ARAM Mayhem matches…
+  needClient: Connect the League client first.
+  needSgp: Match history is unavailable. Check that the client is connected and match history is supported.
+  needSummoner: The current summoner is not available yet.
+  needFilters: Select a champion and an augment first.
+  emptySlot: No champion selected
+  emptyHex: No augment selected
+  noGames: No ARAM Mayhem matches were found.
+  loadError: Failed to load match history. Please try again.
+  scanned: 'Scanned {{scanned}} ARAM Mayhem matches'
+  sample: '{{count}} of them had this champion on the {{side}}'
+  appearance: '{{count}} of those had this champion pick this augment'
+  rate: Pick rate
+  noSample: No sample
+  enemyChampions: Enemy champions
+  emptyGameData: Waiting for champion and augment data…

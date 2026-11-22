@@ -55,10 +55,11 @@ import { useLeagueClientStore } from '@renderer-shared/shards/league-client/stor
 import { useOngoingGameStore } from '@renderer-shared/shards/ongoing-game/store'
 import { WindowManagerRenderer } from '@renderer-shared/shards/window-manager'
 import { ToolFilled as ToolFilledIcon } from '@vicons/antd'
-import { AiStatus as AiStatusIcon } from '@vicons/carbon'
 import {
   AnimalRabbit28Filled as AnimalRabbit28FilledIcon,
-  Games24Filled as Games24FilledIcon
+  Flash20Filled as Flash20FilledIcon,
+  Games24Filled as Games24FilledIcon,
+  Sparkle24Filled as Sparkle24FilledIcon
 } from '@vicons/fluent'
 import { AnalyticsRound as AnalyticsRoundIcon } from '@vicons/material'
 import { useTranslation } from 'i18next-vue'
@@ -77,7 +78,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useMainWindowUiStore } from '@main-window/shards/main-window-ui/store'
 
 import SidebarFixed from './SidebarFixed.vue'
-import SidebarMenu from './SidebarMenu.vue'
+import { SidebarMenu } from './sidebar-menu'
 
 const { t } = useTranslation()
 
@@ -184,8 +185,13 @@ const menu = computed(() => {
       isDisabled: !lcs.isConnected
     },
     {
+      key: 'kiwi-champion-stats',
+      icon: renderIcon(Sparkle24FilledIcon),
+      name: t('navigation.sidebar.menu.kiwi-champion-stats')
+    },
+    {
       key: 'automation',
-      icon: renderIcon(AiStatusIcon),
+      icon: renderIcon(Flash20FilledIcon),
       name: t('navigation.sidebar.menu.automation')
     },
     {
