@@ -68,13 +68,15 @@ export class AkariApiBootstrapController {
   }
 
   async init() {
-    try {
-      await this._loadFromLocal()
-    } catch (error) {
-      this._logger.warn('Failed to load bootstrap from local cache', error)
-    }
-
-    void this._updateFromNpm()
+    // 本 fork 不走官方 npm 引导/切源，避免客户端跟随官方 API/CDN。
+    // try {
+    //   await this._loadFromLocal()
+    // } catch (error) {
+    //   this._logger.warn('Failed to load bootstrap from local cache', error)
+    // }
+    //
+    // void this._updateFromNpm()
+    this._logger.info('Official Akari API bootstrap is disabled; using built-in default base URLs')
   }
 
   private async _loadFromLocal() {
