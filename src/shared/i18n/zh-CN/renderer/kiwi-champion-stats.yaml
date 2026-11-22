@@ -1,0 +1,30 @@
+kiwiChampionStats:
+  title: 海克斯英雄数据
+  description: 基于当前账号的海克斯大乱斗战绩，同时查看最多 5 个英雄；每个英雄可对照 4 个海克斯，查询该英雄在指定阵营选取这些海克斯的概率。对局开始后会自动填入对面英雄。
+  champion: 英雄
+  championPlaceholder: 选择英雄，可输入过滤
+  augment: 海克斯
+  augmentPlaceholder: 选择海克斯，可输入过滤
+  side: 阵营
+  sides:
+    ally: 我方
+    enemy: 敌方
+    both: 双方
+  load: 加载战绩
+  loadMore: 加载更多
+  loading: 正在加载海克斯大乱斗战绩…
+  needClient: 请先连接英雄联盟客户端。
+  needSgp: 当前无法读取战绩数据，请确认客户端已连接且战绩服务可用。
+  needSummoner: 尚未获取到当前账号信息。
+  needFilters: 请先选择英雄和海克斯。
+  emptySlot: 未选择英雄
+  emptyHex: 未选择海克斯
+  noGames: 没有找到海克斯大乱斗战绩。
+  loadError: 加载战绩失败，请稍后重试。
+  scanned: 已扫描 {{scanned}} 场海克斯大乱斗
+  sample: 其中 {{count}} 场在{{side}}出现该英雄
+  appearance: 其中 {{count}} 场该英雄选取了该海克斯
+  rate: 选取率
+  noSample: 暂无样本
+  enemyChampions: 对面英雄
+  emptyGameData: 正在等待英雄和海克斯数据…

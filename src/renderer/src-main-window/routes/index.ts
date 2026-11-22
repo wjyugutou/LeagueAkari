@@ -5,6 +5,7 @@ import OngoingGame from '@main-window/views/ongoing-game/OngoingGame.vue'
 import PlayerTabs from '@main-window/views/player-tabs/PlayerTabs.vue'
 import Test from '@main-window/views/test/Test.vue'
 import Toolkit from '@main-window/views/toolkit/Toolkit.vue'
+import KiwiChampionStats from '@main-window/views/kiwi-champion-stats/KiwiChampionStats.vue'
 
 // console.log(import.meta.env.BASE_URL)
 const router = createRouter({
@@ -29,6 +30,11 @@ const router = createRouter({
       name: 'toolkit',
       path: '/toolkit/:section?',
       component: Toolkit
+    },
+    {
+      name: 'kiwi-champion-stats',
+      path: '/kiwi-champion-stats',
+      component: KiwiChampionStats
     },
     {
       name: 'automation',

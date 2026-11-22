@@ -3,6 +3,7 @@ import automationEn from '@shared/i18n/en/renderer/automation.yaml'
 import auxWindowEn from '@shared/i18n/en/renderer/aux-window.yaml'
 import cdTimerEn from '@shared/i18n/en/renderer/cd-timer.yaml'
 import gameAssetsEn from '@shared/i18n/en/renderer/game-assets.yaml'
+import kiwiChampionStatsEn from '@shared/i18n/en/renderer/kiwi-champion-stats.yaml'
 import leagueClientEn from '@shared/i18n/en/renderer/league-client.yaml'
 import matchCardEn from '@shared/i18n/en/renderer/match-card.yaml'
 import notificationsEn from '@shared/i18n/en/renderer/notifications.yaml'
@@ -18,6 +19,7 @@ import automationZhCN from '@shared/i18n/zh-CN/renderer/automation.yaml'
 import auxWindowZhCN from '@shared/i18n/zh-CN/renderer/aux-window.yaml'
 import cdTimerZhCN from '@shared/i18n/zh-CN/renderer/cd-timer.yaml'
 import gameAssetsZhCN from '@shared/i18n/zh-CN/renderer/game-assets.yaml'
+import kiwiChampionStatsZhCN from '@shared/i18n/zh-CN/renderer/kiwi-champion-stats.yaml'
 import leagueClientZhCN from '@shared/i18n/zh-CN/renderer/league-client.yaml'
 import matchCardZhCN from '@shared/i18n/zh-CN/renderer/match-card.yaml'
 import notificationsZhCN from '@shared/i18n/zh-CN/renderer/notifications.yaml'
@@ -55,6 +57,7 @@ const rendererEn = mergeRendererResources(
   matchCardEn,
   playerEn,
   toolkitEn,
+  kiwiChampionStatsEn,
   gameAssetsEn,
   ongoingGameEn,
   auxWindowEn,
@@ -72,6 +75,7 @@ const rendererZhCN = mergeRendererResources(
   matchCardZhCN,
   playerZhCN,
   toolkitZhCN,
+  kiwiChampionStatsZhCN,
   gameAssetsZhCN,
   ongoingGameZhCN,
   auxWindowZhCN,

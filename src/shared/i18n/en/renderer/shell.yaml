@@ -184,6 +184,7 @@ navigation:
     menu:
       match-history: Match History
       ongoing-game: Ongoing Game
+      kiwi-champion-stats: Mayhem Champion Stats
       automation: Automation
       toolkit: Toolkit
       test: Test
