@@ -1,5 +1,6 @@
 <template>
-  <div class="flex h-full min-h-0 flex-col overflow-auto p-5">
+  <div class="h-full min-h-0 overflow-auto">
+    <div class="flex flex-col p-5">
     <div class="mb-1 text-lg font-bold">{{ t('kiwiChampionStats.title') }}</div>
     <p class="mb-4 max-w-3xl text-sm text-black/60 dark:text-white/60">
       {{ t('kiwiChampionStats.description') }}
@@ -116,6 +117,7 @@
         </div>
       </div>
     </template>
+    </div>
   </div>
 </template>
 
@@ -123,6 +125,8 @@
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import AugmentDisplay from '@renderer-shared/components/widgets/AugmentDisplay.vue'
 import { useInstance } from '@renderer-shared/shards'
+import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
+import { useExtraAssetsStore } from '@renderer-shared/shards/extra-assets/store'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { useOngoingGameStore } from '@renderer-shared/shards/ongoing-game/store'
 import { SgpRenderer } from '@renderer-shared/shards/sgp'
@@ -130,7 +134,6 @@ import { useSgpStore } from '@renderer-shared/shards/sgp/store'
 import {
   collectEnemyChampions,
   createEmptyQuerySlots,
-  isKiwiAugmentId,
   KIWI_MATCH_HISTORY_TAG,
   queryKiwiChampionHexAppearance,
   syncQuerySlotsWithMatch,
@@ -148,6 +151,8 @@ const PAGE_SIZE = 50
 const MAX_GAMES = 200
 
 const { t } = useTranslation()
+const as = useAppCommonStore()
+const extraAssets = useExtraAssetsStore()
 const lcs = useLeagueClientStore()
 const ogs = useOngoingGameStore()
 const sgps = useSgpStore()
@@ -190,15 +195,27 @@ const championOptions = computed(() =>
     }))
 )
 
+const isZhLocale = computed(() => as.settings.locale.toLowerCase() === 'zh-cn')
+
+const kiwiAugmentLabel = (augment: { augmentID: number; name_cn: string; name_en: string }) => {
+  if (isZhLocale.value) {
+    return augment.name_cn || augment.name_en || String(augment.augmentID)
+  }
+
+  return augment.name_en || augment.name_cn || String(augment.augmentID)
+}
+
+const isLiveGtimgKiwiAugment = (augment: { isPBE?: number | string | boolean }) => {
+  return augment.isPBE !== 1 && augment.isPBE !== '1' && augment.isPBE !== true
+}
+
 const augmentOptions = computed(() =>
-  Object.values(lcs.gameData.augments ?? {})
-    .filter((augment) => isKiwiAugmentId(augment.id))
-    .toSorted((a, b) =>
-      String(a.nameTRA ?? a.name ?? '').localeCompare(String(b.nameTRA ?? b.name ?? ''), 'zh-CN')
-    )
+  (extraAssets.gtimg.kiwiAugments ?? [])
+    .filter((augment) => isLiveGtimgKiwiAugment(augment))
+    .toSorted((a, b) => a.name_cn.localeCompare(b.name_cn, 'zh-CN'))
     .map((augment) => ({
-      label: String(augment.nameTRA ?? augment.name ?? augment.id),
-      value: augment.id
+      label: kiwiAugmentLabel(augment),
+      value: augment.augmentID
     }))
 )
 
